@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单文件工具集 · Single-File Tools</title>
+<meta name="description" content="四个零依赖、离线可用的单文件 Web 工具：HTML 可视化编辑器、WBS 甘特工作台、日常计划、HTML 转长图。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#fff; --ink:#161a22; --muted:#69718a; --line:#e4e7f0;
+  --accent:#4056c0; --accent-2:#2bb3a3; --shadow:0 1px 2px rgba(20,26,45,.05),0 12px 32px -12px rgba(20,26,45,.18);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1118; --panel:#161b25; --ink:#eef1f8; --muted:#98a1b8; --line:#252c3a;
+    --accent:#7f93ff; --accent-2:#4fd6c4; --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -16px rgba(0,0,0,.7); }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(760px 420px at 12% -6%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(680px 420px at 92% 4%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%);
+}
+.wrap{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:0 22px}
+
+/* ---------- header ---------- */
+header{padding:74px 0 34px; text-align:center}
+.badge{
+  display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+  border:1px solid var(--line); background:var(--panel); color:var(--muted);
+  font-size:13px; letter-spacing:.02em; box-shadow:var(--shadow);
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-2) 22%,transparent)}
+h1{
+  font-size:clamp(30px,5.2vw,52px); line-height:1.14; margin:22px 0 12px;
+  letter-spacing:-.02em; font-weight:800;
+}
+h1 em{
+  font-style:normal;
+  background:linear-gradient(96deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.lede{max-width:640px; margin:0 auto; color:var(--muted); font-size:clamp(15px,1.6vw,17.5px)}
+.lede b{color:var(--ink); font-weight:600}
+
+/* ---------- cards ---------- */
+.grid{display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(430px,1fr)); padding:14px 0 10px}
+.card{
+  position:relative; display:flex; flex-direction:column; overflow:hidden;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); text-decoration:none; color:inherit;
+  transition:transform .22s cubic-bezier(.2,.7,.3,1), box-shadow .22s, border-color .22s;
+}
+.card:hover{transform:translateY(-4px); border-color:color-mix(in srgb,var(--accent) 42%,var(--line));
+  box-shadow:0 2px 4px rgba(20,26,45,.06),0 26px 54px -22px color-mix(in srgb,var(--accent) 55%,transparent)}
+.card:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+.card{position:relative}
+.thumb{display:block}
+.stretch{text-decoration:none; color:inherit}
+.stretch::after{content:""; position:absolute; inset:0; z-index:1; border-radius:var(--radius)}
+.stretch:focus-visible::after{outline:2px solid var(--accent); outline-offset:2px}
+.links a{position:relative; z-index:2}
+.thumb{
+  aspect-ratio:16/10; overflow:hidden; background:linear-gradient(160deg,#eef1f8,#dfe4f2);
+  border-bottom:1px solid var(--line); position:relative;
+}
+@media (prefers-color-scheme: dark){ .thumb{background:linear-gradient(160deg,#1b2230,#141924)} }
+.thumb img{width:100%; height:100%; object-fit:cover; object-position:top center; display:block;
+  transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.card:hover .thumb img{transform:scale(1.035)}
+.no{position:absolute; top:12px; left:12px; font:600 12px/1 ui-monospace,monospace;
+  padding:6px 9px; border-radius:8px; color:#fff; background:rgba(16,20,32,.62); backdrop-filter:blur(6px)}
+.body{padding:19px 20px 21px; display:flex; flex-direction:column; gap:9px; flex:1}
+.title{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
+.title h3{margin:0; font-size:18.5px; font-weight:700; letter-spacing:-.01em}
+.title span{font:500 12.5px/1 ui-monospace,monospace; color:var(--muted)}
+.desc{margin:0; color:var(--muted); font-size:14.4px; flex:1}
+.tags{display:flex; flex-wrap:wrap; gap:6px}
+.tag{font-size:11.5px; padding:3px 9px; border-radius:999px; color:var(--muted);
+  background:color-mix(in srgb,var(--accent) 8%,transparent); border:1px solid var(--line)}
+.links{display:flex; gap:8px; margin-top:4px; padding-top:13px; border-top:1px dashed var(--line)}
+.links a{
+  flex:1; text-align:center; text-decoration:none; font-size:13.5px; font-weight:600;
+  padding:9px 10px; border-radius:10px; color:var(--ink); border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 92%,var(--accent) 8%); transition:.18s;
+}
+.links a:hover{background:var(--accent); border-color:var(--accent); color:#fff}
+.links a.gh{flex:0 0 auto; padding-inline:14px}
+
+/* ---------- notes ---------- */
+.notes{margin:56px 0 0; padding:26px 0 0; border-top:1px solid var(--line);
+  display:grid; gap:26px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.note h4{margin:0 0 7px; font-size:14px; letter-spacing:.04em; text-transform:uppercase; color:var(--accent)}
+.note p{margin:0; color:var(--muted); font-size:14.3px}
+footer{text-align:center; color:var(--muted); font-size:13.4px; padding:52px 0 46px}
+footer a{color:inherit}
+kbd{font:500 12px/1 ui-monospace,monospace; padding:2px 6px; border-radius:5px;
+  border:1px solid var(--line); background:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge"><i class="dot"></i> 4 个工具 · 0 依赖 · 100% 离线</span>
+    <h1>单文件<em>工具集</em></h1>
+    <p class="lede">四个各自独立的 Web 应用，每一个都是<b>单个 HTML 文件</b>——
+      双击打开即用，不装环境、不连服务器、数据只留在你自己的浏览器里。</p>
+  </header>
+
+  <main class="grid">
+
+    <article class="card">
+      <a class="thumb" href="https://lryxfantasy.github.io/html-block-editor/" tabindex="-1" aria-hidden="true">
+        <span class="no">01</span><img src="docs/shots/html-block-editor.png" alt="HTML 可视化编辑器界面截图">
+      </a>
+      <div class="body">
+        <div class="title"><h3><a class="stretch" href="https://lryxfantasy.github.io/html-block-editor/">HTML 可视化编辑器</a></h3><span>html-block-editor</span></div>
+        <p class="desc">打开一个 HTML 文件，在预览里直接点选表格、图片、图表、文字块改属性，表格可增删行列、拖拽列宽行高，改完导出新文件。</p>
+        <div class="tags"><i class="tag">WYSIWYG</i><i class="tag">表格编辑</i><i class="tag">撤销重做</i><i class="tag">无注入残留</i></div>
+        <div class="links"><a href="https://lryxfantasy.github.io/html-block-editor/">打开工具</a><a class="gh" href="https://github.com/lryxFantasy/html-block-editor">源码</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="thumb" href="https://lryxfantasy.github.io/wbs-gantt-studio/" tabindex="-1" aria-hidden="true">
+        <span class="no">02</span><img src="docs/shots/wbs-gantt-studio.png" alt="WBS 与甘特图工作台界面截图">
+      </a>
+      <div class="body">
+        <div class="title"><h3><a class="stretch" href="https://lryxfantasy.github.io/wbs-gantt-studio/">WBS &amp; 甘特图工作台</a></h3><span>wbs-gantt-studio</span></div>
+        <p class="desc">左侧树形任务表、右侧时间轴联动；工期按工作日算，自动推状态与进度。可导出 Excel / PNG / PDF，也能从 Excel 反推任务结构。</p>
+        <div class="tags"><i class="tag">WBS 树</i><i class="tag">工作日日历</i><i class="tag">Excel / PDF</i><i class="tag">项目库</i></div>
+        <div class="links"><a href="https://lryxfantasy.github.io/wbs-gantt-studio/">打开工具</a><a class="gh" href="https://github.com/lryxFantasy/wbs-gantt-studio">源码</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="thumb" href="https://lryxfantasy.github.io/tingfeng-plan/" tabindex="-1" aria-hidden="true">
+        <span class="no">03</span><img src="docs/shots/tingfeng-plan.png" alt="听风计划工具界面截图">
+      </a>
+      <div class="body">
+        <div class="title"><h3><a class="stretch" href="https://lryxfantasy.github.io/tingfeng-plan/">日常计划</a></h3><span>tingfeng-plan</span></div>
+        <p class="desc">任务、项目、六种重复规则、带调休表的工作日日历。改动自动快照，可把数据备份到本地文件夹，也能导入导出 JSON 换机。</p>
+        <div class="tags"><i class="tag">重复任务</i><i class="tag">工作日日历</i><i class="tag">自动快照</i><i class="tag">本地备份</i></div>
+        <div class="links"><a href="https://lryxfantasy.github.io/tingfeng-plan/">打开工具</a><a class="gh" href="https://github.com/lryxFantasy/tingfeng-plan">源码</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="thumb" href="https://lryxfantasy.github.io/longshot-studio/" tabindex="-1" aria-hidden="true">
+        <span class="no">04</span><img src="docs/shots/longshot-studio.png" alt="长图工坊界面截图">
+      </a>
+      <div class="body">
+        <div class="title"><h3><a class="stretch" href="https://lryxfantasy.github.io/longshot-studio/">长图工坊</a></h3><span>longshot-studio</span></div>
+        <p class="desc">把 HTML 页面截成完整长图：自动内联样式与图片、超长页面按高度分段、支持批量与打包 ZIP，出图前还会校验空白图。</p>
+        <div class="tags"><i class="tag">HTML → PNG</i><i class="tag">超长分段</i><i class="tag">批量 ZIP</i><i class="tag">空白拦截</i></div>
+        <div class="links"><a href="https://lryxfantasy.github.io/longshot-studio/">打开工具</a><a class="gh" href="https://github.com/lryxFantasy/longshot-studio">源码</a></div>
+      </div>
+    </article>
+
+  </main>
+
+  <section class="notes">
+    <div class="note">
+      <h4>为什么是单文件</h4>
+      <p>没有构建步骤、没有依赖树、没有 <code>node_modules</code>。一个 HTML 文件就是全部产物，拷到 U 盘、塞进内网、十年后解压出来都还能打开。</p>
+    </div>
+    <div class="note">
+      <h4>数据不出本机</h4>
+      <p>全部计算在浏览器里完成，本地存储走 localStorage 与 File System Access。除长图工坊要读你自己拖进去的文件外，不上传任何内容。</p>
+    </div>
+    <div class="note">
+      <h4>离线优先</h4>
+      <p>页面本身可完全离线运行。四个工具里只有 WBS 的 Excel / PDF 导出在首次使用时需要从 CDN 取一次 SheetJS 与 jsPDF，之后有浏览器缓存。</p>
+    </div>
+    <div class="note">
+      <h4>许可</h4>
+      <p>四个仓库均为 MIT。可以直接改、可以直接商用，保留版权声明即可。</p>
+    </div>
+  </section>
+
+  <footer>
+    由 <a href="https://github.com/lryxFantasy">@lryxFantasy</a> 维护 · MIT License ·
+    <kbd>Ctrl</kbd>+<kbd>D</kbd> 收藏本页
+  </footer>
+
+</div>
+</body>
+</html>
